@@ -1,0 +1,50 @@
+version: 1.1
+comment: "Volume contratado de crédito pessoa física por mês da contratação, produto, segmento e estado. Métrica central do banco."
+source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+joins:
+  - name: cliente
+    source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+    on: source.id_cliente = cliente.id_cliente
+dimensions:
+  - name: mes_contratacao
+    expr: DATE_TRUNC('MONTH', source.data_contratacao)
+    display_name: Mês da contratação
+    comment: "Mês em que o crédito foi contratado"
+    synonyms: ['mês', 'competência', 'safra']
+  - name: produto
+    expr: source.produto
+    display_name: Produto de crédito
+    comment: "Cartão de crédito, Empréstimo pessoal ou Consignado"
+    synonyms: ['produto', 'linha de crédito', 'modalidade']
+  - name: segmento
+    expr: cliente.segmento
+    display_name: Segmento do cliente
+    comment: "Segmento de relacionamento: Essencial, Prime, Exclusive ou Private"
+    synonyms: ['segmento', 'perfil de relacionamento', 'categoria do cliente']
+  - name: uf
+    expr: cliente.uf
+    display_name: Estado
+    comment: "Estado do cliente"
+    synonyms: ['UF', 'estado']
+measures:
+  - name: volume_contratado
+    expr: SUM(source.valor_contratado)
+    display_name: Volume contratado
+    comment: "Soma do valor contratado no período, antes de pagamentos e inadimplência"
+    synonyms: ['receita bruta', 'produção', 'originação', 'volume de crédito']
+    format:
+      type: currency
+      currency_code: BRL
+  - name: contratacoes
+    expr: COUNT(source.id_contratacao)
+    display_name: Contratações
+    comment: "Quantidade de contratações no período"
+    synonyms: ['quantidade de contratos', 'número de contratações']
+  - name: ticket_medio
+    expr: AVG(source.valor_contratado)
+    display_name: Ticket médio
+    comment: "Valor médio por contratação no período"
+    synonyms: ['valor médio contratado', 'ticket']
+    format:
+      type: currency
+      currency_code: BRL

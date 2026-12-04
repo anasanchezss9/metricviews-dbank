@@ -1,0 +1,58 @@
+version: 1.1
+comment: "Provisão para devedores duvidosos (PDD) da carteira de crédito pessoa física: saldo em aberto por faixa de atraso e o valor provisionado, por mês de vencimento, segmento e estado. Métrica central do banco."
+source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+joins:
+  - name: cliente
+    source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+    on: source.id_cliente = cliente.id_cliente
+  - name: faixa
+    source: field_toolbox_catalog.dbank_credito_refined.dim_faixa_atraso
+    on: source.id_faixa_atraso = faixa.id_faixa_atraso
+dimensions:
+  - name: mes_vencimento
+    expr: DATE_TRUNC('MONTH', source.data_vencimento)
+    display_name: Mês de vencimento
+    comment: "Mês em que a parcela vence"
+    synonyms: ['mês', 'competência', 'safra de vencimento']
+  - name: faixa_atraso
+    expr: faixa.faixa
+    display_name: Faixa de atraso
+    comment: "Faixa de dias de atraso da parcela, que define o percentual de provisão"
+    synonyms: ['aging', 'bucket de atraso', 'faixa de vencimento']
+  - name: segmento
+    expr: cliente.segmento
+    display_name: Segmento do cliente
+    comment: "Segmento de relacionamento: Essencial, Prime, Exclusive ou Private"
+    synonyms: ['segmento', 'perfil de relacionamento', 'categoria do cliente']
+  - name: uf
+    expr: cliente.uf
+    display_name: Estado
+    comment: "Estado do cliente"
+    synonyms: ['UF', 'estado']
+measures:
+  - name: saldo_em_aberto
+    expr: SUM(source.valor - source.valor_pago)
+    display_name: Saldo em aberto
+    comment: "Valor ainda não pago das parcelas, vencidas ou a vencer"
+    synonyms: ['carteira em aberto', 'saldo devedor']
+    format:
+      type: currency
+      currency_code: BRL
+  - name: pdd
+    expr: SUM((source.valor - source.valor_pago) * faixa.percentual_provisao)
+    display_name: PDD
+    comment: "Provisão para devedores duvidosos: saldo em aberto vezes o percentual de provisão da faixa de atraso"
+    synonyms: ['provisão', 'provisão para devedores duvidosos', 'PCLD']
+    format:
+      type: currency
+      currency_code: BRL
+  - name: cobertura_pdd
+    expr: try_divide(SUM((source.valor - source.valor_pago) * faixa.percentual_provisao), SUM(source.valor - source.valor_pago))
+    display_name: Cobertura da PDD
+    comment: "PDD dividida pelo saldo em aberto: quanto da carteira em aberto está provisionado"
+    synonyms: ['índice de cobertura', 'PDD sobre carteira']
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2

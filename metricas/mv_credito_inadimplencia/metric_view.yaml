@@ -1,0 +1,63 @@
+version: 1.1
+comment: "Inadimplência da carteira de crédito pessoa física: carteira, saldo em aberto e saldo vencido há mais de 30 dias, por mês de vencimento, segmento, estado e produto. Fonte oficial para o comitê de risco."
+source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+joins:
+  - name: cliente
+    source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+    on: source.id_cliente = cliente.id_cliente
+  - name: contratacao
+    source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+    on: source.id_contratacao = contratacao.id_contratacao
+dimensions:
+  - name: mes_vencimento
+    expr: DATE_TRUNC('MONTH', source.data_vencimento)
+    display_name: Mês de vencimento
+    comment: "Mês em que a parcela vence"
+    synonyms: ['mês', 'competência', 'safra de vencimento']
+  - name: segmento
+    expr: cliente.segmento
+    display_name: Segmento do cliente
+    comment: "Segmento de relacionamento: Essencial, Prime, Exclusive ou Private"
+    synonyms: ['segmento', 'perfil de relacionamento', 'categoria do cliente']
+  - name: uf
+    expr: cliente.uf
+    display_name: Estado
+    comment: "Estado do cliente"
+    synonyms: ['UF', 'estado']
+  - name: produto
+    expr: contratacao.produto
+    display_name: Produto de crédito
+    comment: "Cartão de crédito, Empréstimo pessoal ou Consignado"
+    synonyms: ['produto', 'linha de crédito', 'modalidade']
+measures:
+  - name: carteira_total
+    expr: SUM(source.valor)
+    display_name: Carteira total
+    comment: "Soma do valor das parcelas com vencimento no período"
+    synonyms: ['carteira', 'valor da carteira', 'volume de crédito']
+    format:
+      type: currency
+      currency_code: BRL
+  - name: saldo_vencido_30
+    expr: SUM(CASE WHEN source.dias_atraso > 30 THEN source.valor - source.valor_pago ELSE 0 END)
+    display_name: Saldo vencido 30+
+    comment: "Saldo em aberto das parcelas com mais de 30 dias de atraso"
+    synonyms: ['over 30', 'saldo inadimplente', 'valor em atraso 30+']
+    format:
+      type: currency
+      currency_code: BRL
+  - name: inadimplencia_30
+    expr: SUM(CASE WHEN source.dias_atraso > 30 THEN source.valor - source.valor_pago ELSE 0 END) / SUM(source.valor)
+    display_name: Inadimplência 30+
+    comment: "Saldo vencido há mais de 30 dias dividido pela carteira total do período. Indicador oficial de inadimplência"
+    synonyms: ['inadimplência', 'taxa de inadimplência', 'over 30 %', 'índice de atraso']
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
+  - name: clientes_inadimplentes_30
+    expr: COUNT(DISTINCT CASE WHEN source.dias_atraso > 30 AND source.valor > source.valor_pago THEN source.id_cliente END)
+    display_name: Clientes inadimplentes 30+
+    comment: "Clientes com pelo menos uma parcela em aberto há mais de 30 dias"
+    synonyms: ['inadimplentes', 'clientes em atraso']

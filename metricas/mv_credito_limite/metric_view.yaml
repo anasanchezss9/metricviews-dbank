@@ -1,0 +1,50 @@
+version: 1.1
+comment: "Limite do cartão de crédito concedido e utilizado pelos clientes por mês, segmento e estado."
+source: field_toolbox_catalog.dbank_credito_refined.fato_limite_mensal
+joins:
+  - name: cliente
+    source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+    on: source.id_cliente = cliente.id_cliente
+dimensions:
+  - name: mes_referencia
+    expr: source.mes_referencia
+    display_name: Mês de referência
+    comment: "Mês do limite"
+    synonyms: ['mês', 'competência']
+  - name: segmento
+    expr: cliente.segmento
+    display_name: Segmento do cliente
+    comment: "Segmento de relacionamento: Essencial, Prime, Exclusive ou Private"
+    synonyms: ['segmento', 'perfil de relacionamento', 'categoria do cliente']
+  - name: uf
+    expr: cliente.uf
+    display_name: Estado
+    comment: "Estado do cliente"
+    synonyms: ['UF', 'estado']
+measures:
+  - name: limite_concedido
+    expr: SUM(source.limite_concedido)
+    display_name: Limite concedido
+    comment: "Soma do limite do cartão concedido"
+    synonyms: ['limite', 'limite de crédito']
+    format:
+      type: currency
+      currency_code: BRL
+  - name: limite_utilizado
+    expr: SUM(source.limite_utilizado)
+    display_name: Limite utilizado
+    comment: "Soma do limite do cartão usado no mês"
+    synonyms: ['uso do limite', 'limite consumido']
+    format:
+      type: currency
+      currency_code: BRL
+  - name: utilizacao_limite
+    expr: SUM(source.limite_utilizado) / SUM(source.limite_concedido)
+    display_name: Utilização do limite
+    comment: "Limite utilizado dividido pelo limite concedido"
+    synonyms: ['taxa de utilização', 'uso do limite %']
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
