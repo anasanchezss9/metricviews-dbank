@@ -1,0 +1,37 @@
+{
+  "veredito": "PARECIDA",
+  "resumo": "Nenhuma das três medidas de mv_credito_pagamentos repete o número de uma métrica certificada. A taxa de pagamento em dia trata do mesmo tema que a Inadimplência 30+ de mv_credito_inadimplencia, mas a fórmula e os valores são diferentes, e as outras duas medidas não têm equivalente.",
+  "comparacoes": [
+    {
+      "medida_candidata": "Parcelas pagas em dia",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+      "medida_existente": "",
+      "dono_nome": "Marina Costa",
+      "dono_email": "ana.sanchez+marina@databricks.com",
+      "evidencia": "A candidata conta parcelas com status 'Paga em dia' (COUNT(CASE WHEN source.status = 'Paga em dia' THEN 1 END)) em fato_parcela. Nenhuma métrica certificada conta parcelas pelo status: as medidas certificadas somam valor ou saldo (carteira, saldo vencido 30+, PDD, volume, limite) ou contam clientes e contratações com dias_atraso > 30. Valores de jun-out/2026: 47.323, 50.687, 48.998, 48.290 e 51.927 parcelas.",
+      "veredito": "NOVA"
+    },
+    {
+      "medida_candidata": "Taxa de pagamento em dia",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+      "medida_existente": "Inadimplência 30+",
+      "dono_nome": "Marina Costa",
+      "dono_email": "ana.sanchez+marina@databricks.com",
+      "evidencia": "As duas usam a mesma fonte (fato_parcela) e a dimensão mes_vencimento, mas a fórmula é outra. A candidata divide a quantidade de parcelas pagas em dia pela quantidade de parcelas já vencidas (status <> 'A vencer'). A certificada divide um valor por outro: SUM(CASE WHEN dias_atraso > 30 THEN valor - valor_pago ELSE 0 END) / SUM(valor). Valores com MEASURE() de jun-out/2026: candidata 83,22%, 82,92%, 78,06%, 77,96% e 77,22%; inadimplencia_30 3,58%, 3,64%, 6,12%, 6,22% e 5,88%. Nem o complemento da candidata (cerca de 16,8% a 22,8%) bate com a certificada. A pct_contratacoes_inadimplentes_30 de mv_credito_inadimplencia_parcelamento (Ana Sanchez) também é diferente: conta contratações distintas com atraso maior que 30 dias, agrupa por safra e corta os vencimentos em 27/11/2026.",
+      "veredito": "PARECIDA"
+    },
+    {
+      "medida_candidata": "Dias médios de atraso",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+      "medida_existente": "",
+      "dono_nome": "Marina Costa",
+      "dono_email": "ana.sanchez+marina@databricks.com",
+      "evidencia": "A candidata calcula AVG(CASE WHEN source.dias_atraso > 0 THEN source.dias_atraso END). Nenhuma medida certificada calcula média de dias de atraso: dias_atraso só aparece como filtro (> 30) em saldo_vencido_30, inadimplencia_30, clientes_inadimplentes_30 e contratacoes_inadimplentes_30. Valores de jun-out/2026: 56,21; 49,18; 54,10; 41,19 e 27,00 dias.",
+      "veredito": "NOVA"
+    }
+  ],
+  "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+  "dono_email": "ana.sanchez+marina@databricks.com",
+  "motor": "Genie Code (tarefa de job)",
+  "dono_nome": "Marina Costa"
+}

@@ -1,0 +1,117 @@
+{
+  "aprovado": false,
+  "regras_ok": 11,
+  "regras_total": 12,
+  "mensagem": "Reprovado: 1 de 12 regras ou testes não passaram",
+  "regras": [
+    {
+      "id": "nome",
+      "nome": "Nome no padrão mv_credito_<assunto>",
+      "ok": true,
+      "detalhe": "mv_credito_pagamentos",
+      "correcao": ""
+    },
+    {
+      "id": "descricao",
+      "nome": "Descrição da metric view",
+      "ok": true,
+      "detalhe": "99 caracteres (mínimo 30)",
+      "correcao": ""
+    },
+    {
+      "id": "campos_descritos",
+      "nome": "Medidas e dimensões descritas",
+      "ok": true,
+      "detalhe": "todas descritas",
+      "correcao": ""
+    },
+    {
+      "id": "sinonimos",
+      "nome": "Sinônimos para o Genie",
+      "ok": true,
+      "detalhe": "todos com sinônimos",
+      "correcao": ""
+    },
+    {
+      "id": "formato_pct",
+      "nome": "Percentuais com formato de porcentagem",
+      "ok": true,
+      "detalhe": "1 medida(s) de razão",
+      "correcao": ""
+    },
+    {
+      "id": "lgpd",
+      "nome": "Sem dado pessoal exposto (LGPD)",
+      "ok": true,
+      "detalhe": "nenhuma coluna com a tag classificacao = pii",
+      "correcao": ""
+    },
+    {
+      "id": "fonte",
+      "nome": "Fonte na camada refined certificada",
+      "ok": true,
+      "detalhe": "3 tabela(s) em dbank_credito_refined, todas certificadas",
+      "correcao": ""
+    },
+    {
+      "id": "joins",
+      "nome": "Joins pelas chaves estrangeiras declaradas",
+      "ok": true,
+      "detalhe": "2 join(s) conferido(s) com as FKs do Unity Catalog",
+      "correcao": ""
+    },
+    {
+      "id": "execucao",
+      "nome": "Todas as medidas executam em homologação (até 15 s)",
+      "ok": true,
+      "detalhe": "3 de 3 executaram",
+      "correcao": "Corrija a expressão que falhou."
+    },
+    {
+      "id": "plausivel",
+      "nome": "Valores plausíveis",
+      "ok": true,
+      "detalhe": "todos plausíveis",
+      "correcao": "Revise a fórmula: um percentual precisa ficar entre 0 e 100%."
+    },
+    {
+      "id": "ia_segmento_cliente",
+      "nome": "Métricas de inadimplência e PDD abrem por segmento do cliente",
+      "ok": true,
+      "detalhe": "A metric view mede atraso (dias_medios_atraso, taxa_pagamento_em_dia) e já possui a dimensão 'segmento' (cliente.segmento) conforme exigido pela regra de governança.",
+      "correcao": "",
+      "tipo": "ia"
+    },
+    {
+      "id": "ia_54ff1f97",
+      "nome": "Inadimplência e atraso informam o corte de dias",
+      "ok": false,
+      "detalhe": "A medida 'dias_medios_atraso' tem display_name 'Dias médios de atraso' e trata de atraso, mas não indica o corte de dias (ex.: 30+, 60+, 90+).",
+      "correcao": "Inclua o corte de dias de atraso no display_name da medida, por exemplo 'Dias médios de atraso 30+', e ajuste a expressão (ex.: source.dias_atraso > 30) para refletir o corte escolhido.",
+      "tipo": "ia"
+    }
+  ],
+  "valores": [
+    {
+      "medida": "Parcelas pagas em dia",
+      "valor": 459478.0,
+      "segundos": 4.4,
+      "plausivel": true,
+      "pct": false
+    },
+    {
+      "medida": "Taxa de pagamento em dia",
+      "valor": 0.8065205791077472,
+      "segundos": 2.5,
+      "plausivel": true,
+      "pct": true
+    },
+    {
+      "medida": "Dias médios de atraso",
+      "valor": 49.89477218486556,
+      "segundos": 2.4,
+      "plausivel": true,
+      "pct": false
+    }
+  ]
+}
