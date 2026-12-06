@@ -1,0 +1,28 @@
+{
+  "veredito": "DUPLICADA",
+  "resumo": "As duas medidas da candidata dão o mesmo número que medidas já certificadas em field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia (dona: Marina Costa): mesma fonte, mesmo filtro, mesmo numerador e mesmo denominador, e valores iguais de jun a out/2026. Por isso a candidata não deve ser publicada como métrica nova.",
+  "comparacoes": [
+    {
+      "medida_candidata": "Valor em atraso acima de 30 dias",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+      "medida_existente": "Saldo vencido 30+",
+      "dono_nome": "Marina Costa",
+      "dono_email": "ana.sanchez+marina@databricks.com",
+      "evidencia": "Fórmula: candidata SUM(IF(source.dias_atraso > 30, source.valor - source.valor_pago, 0)) e certificada SUM(CASE WHEN source.dias_atraso > 30 THEN source.valor - source.valor_pago ELSE 0 END). As duas usam a fonte fato_parcela com os mesmos joins e nenhum filtro a mais. Valores por mes_vencimento, iguais nas duas e com diferença 0,00: 2026-06 = 711879.83; 2026-07 = 704462.37; 2026-08 = 1126873.69; 2026-09 = 1068627.95; 2026-10 = 1057846.91.",
+      "veredito": "DUPLICADA"
+    },
+    {
+      "medida_candidata": "Percentual em atraso acima de 30 dias",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+      "medida_existente": "Inadimplência 30+",
+      "dono_nome": "Marina Costa",
+      "dono_email": "ana.sanchez+marina@databricks.com",
+      "evidencia": "Fórmula: candidata SUM(IF(dias_atraso > 30, valor - valor_pago, 0)) / SUM(valor) e certificada SUM(CASE WHEN dias_atraso > 30 THEN valor - valor_pago ELSE 0 END) / SUM(valor). Mesma fonte fato_parcela, mesmo numerador e mesmo denominador. Valores por mes_vencimento, iguais nas duas e com diferença 0: 2026-06 = 0.035830625298004; 2026-07 = 0.036357444162396; 2026-08 = 0.061179360763440; 2026-09 = 0.062180096940029; 2026-10 = 0.058790340590280.",
+      "veredito": "DUPLICADA"
+    }
+  ],
+  "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+  "dono_email": "ana.sanchez+marina@databricks.com",
+  "motor": "Genie Code (tarefa de job)",
+  "dono_nome": "Marina Costa"
+}
