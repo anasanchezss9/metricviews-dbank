@@ -1,8 +1,8 @@
 {
   "aprovado": false,
-  "regras_ok": 11,
+  "regras_ok": 6,
   "regras_total": 12,
-  "mensagem": "Reprovado: 1 de 12 regras ou testes não passaram",
+  "mensagem": "Reprovado: 6 de 12 regras ou testes não passaram",
   "regras": [
     {
       "id": "nome",
@@ -21,30 +21,30 @@
     {
       "id": "campos_descritos",
       "nome": "Medidas e dimensões descritas",
-      "ok": true,
-      "detalhe": "todas descritas",
-      "correcao": ""
+      "ok": false,
+      "detalhe": "4 sem descrição: dimensão CPF do cliente, dimensão Produto de crédito, medida Parcelas pagas em dia, medida Taxa de pagamento em dia",
+      "correcao": "Preencha a descrição de cada medida e dimensão no editor."
     },
     {
       "id": "sinonimos",
       "nome": "Sinônimos para o Genie",
-      "ok": true,
-      "detalhe": "todos com sinônimos",
-      "correcao": ""
+      "ok": false,
+      "detalhe": "7 sem sinônimos: dimensão Mês de vencimento, dimensão Segmento do cliente, dimensão CPF do cliente, dimensão Produto de crédito, medida Parcelas pagas em dia, medida Taxa de pagamento em dia, medida Dias médios de atraso",
+      "correcao": "Adicione sinônimos com os termos que o negócio usa (por exemplo, 'pontualidade')."
     },
     {
       "id": "formato_pct",
       "nome": "Percentuais com formato de porcentagem",
-      "ok": true,
-      "detalhe": "1 medida(s) de razão",
-      "correcao": ""
+      "ok": false,
+      "detalhe": "1 medida(s) de razão: sem formato em Taxa de pagamento em dia",
+      "correcao": "Em Format, escolha Percentage nas medidas que são uma divisão."
     },
     {
       "id": "lgpd",
       "nome": "Sem dado pessoal exposto (LGPD)",
-      "ok": true,
-      "detalhe": "nenhuma coluna com a tag classificacao = pii",
-      "correcao": ""
+      "ok": false,
+      "detalhe": "usa coluna pessoal: CPF do cliente (cpf)",
+      "correcao": "Remova a dimensão com dado pessoal. Para analisar por pessoa, use o identificador (coluna id_) no lugar do nome ou do CPF."
     },
     {
       "id": "fonte",
@@ -63,9 +63,9 @@
     {
       "id": "execucao",
       "nome": "Todas as medidas executam em homologação (até 15 s)",
-      "ok": true,
-      "detalhe": "3 de 3 executaram",
-      "correcao": "Corrija a expressão que falhou."
+      "ok": false,
+      "detalhe": "2 de 3 executaram; Taxa de pagamento em dia divide por zero quando não há parcelas vencidas (meses futuros)",
+      "correcao": "Na expressão, troque a divisão por try_divide(numerador, denominador): o Genie e os dashboards recebem vazio em vez de erro nos meses sem parcelas vencidas."
     },
     {
       "id": "plausivel",
@@ -78,7 +78,7 @@
       "id": "ia_segmento_cliente",
       "nome": "Métricas de inadimplência e PDD abrem por segmento do cliente",
       "ok": true,
-      "detalhe": "A metric view mede atraso (dias_medios_atraso, taxa_pagamento_em_dia) e já possui a dimensão 'segmento' (cliente.segmento) conforme exigido pela regra de governança.",
+      "detalhe": "A metric view mede atraso (dias_medios_atraso, taxa_pagamento_em_dia) e já possui a dimensão 'segmento' com a expressão cliente.segmento.",
       "correcao": "",
       "tipo": "ia"
     },
@@ -86,8 +86,8 @@
       "id": "ia_54ff1f97",
       "nome": "Inadimplência e atraso informam o corte de dias",
       "ok": false,
-      "detalhe": "A medida 'dias_medios_atraso' tem display_name 'Dias médios de atraso' e trata de atraso, mas não indica o corte de dias (ex.: 30+, 60+, 90+).",
-      "correcao": "Inclua o corte de dias de atraso no display_name da medida, por exemplo 'Dias médios de atraso 30+', e ajuste a expressão (ex.: source.dias_atraso > 30) para refletir o corte escolhido.",
+      "detalhe": "A medida 'Dias médios de atraso' (dias_medios_atraso) refere-se a atraso mas não indica no nome de exibição qual é o corte de dias de atraso (ex.: 30+, 60+, 90+).",
+      "correcao": "Inclua o corte de dias no display_name da medida, por exemplo: 'Dias médios de atraso 30+' (ou o corte aplicável), e ajuste a expressão CASE para filtrar pelo mesmo corte (ex.: source.dias_atraso >= 30).",
       "tipo": "ia"
     }
   ],
@@ -95,21 +95,14 @@
     {
       "medida": "Parcelas pagas em dia",
       "valor": 459478.0,
-      "segundos": 4.4,
+      "segundos": 4.0,
       "plausivel": true,
       "pct": false
     },
     {
-      "medida": "Taxa de pagamento em dia",
-      "valor": 0.8065205791077472,
-      "segundos": 2.5,
-      "plausivel": true,
-      "pct": true
-    },
-    {
       "medida": "Dias médios de atraso",
       "valor": 49.89477218486556,
-      "segundos": 2.4,
+      "segundos": 2.2,
       "plausivel": true,
       "pct": false
     }
