@@ -1,9 +1,9 @@
 {
-  "promocao_id": "1e03f39be2",
-  "tentativa": 1,
+  "promocao_id": "5c20e14dea",
+  "tentativa": 2,
   "analista": "ana.sanchez@databricks.com",
   "analista_nome": "Ana Sanchez",
   "area": "Estratégia de Crédito",
   "dev": "field_toolbox_catalog.dbank_credito_dev.mv_credito_inadimplencia_parcelamento",
-  "criado_em": "2026-12-06 09:13:45"
+  "criado_em": "2026-12-06 09:22:27"
 }
