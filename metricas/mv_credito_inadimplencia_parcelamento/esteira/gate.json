@@ -1,8 +1,8 @@
 {
-  "aprovado": false,
-  "regras_ok": 9,
+  "aprovado": true,
+  "regras_ok": 11,
   "regras_total": 11,
-  "mensagem": "Reprovado: 2 de 11 regras ou testes não passaram",
+  "mensagem": "Aprovado: 11 de 11 regras e testes",
   "regras": [
     {
       "id": "nome",
@@ -15,7 +15,7 @@
       "id": "descricao",
       "nome": "Descrição da metric view",
       "ok": true,
-      "detalhe": "207 caracteres (mínimo 30)",
+      "detalhe": "228 caracteres (mínimo 30)",
       "correcao": ""
     },
     {
@@ -28,9 +28,9 @@
     {
       "id": "sinonimos",
       "nome": "Sinônimos para o Genie",
-      "ok": false,
-      "detalhe": "4 sem sinônimos: dimensão Safra da contratação, dimensão Faixa de parcelas, dimensão produto, medida Parcelas médias por contratação",
-      "correcao": "Adicione sinônimos com os termos que o negócio usa (por exemplo, 'pontualidade')."
+      "ok": true,
+      "detalhe": "todos com sinônimos",
+      "correcao": ""
     },
     {
       "id": "formato_pct",
@@ -77,9 +77,9 @@
     {
       "id": "ia_segmento_cliente",
       "nome": "Métricas de inadimplência e PDD abrem por segmento do cliente",
-      "ok": false,
-      "detalhe": "A metric view mede inadimplência (contratacoes_inadimplentes_30, pct_contratacoes_inadimplentes_30) mas não possui uma dimensão com o segmento do cliente.",
-      "correcao": "Adicione a dimensão segmento (cliente.segmento), usada pelo comitê de risco para comparar os segmentos.",
+      "ok": true,
+      "detalhe": "A metric view mede inadimplência e já possui a dimensão 'segmento' com a expressão 'contratacao.cliente.segmento', atendendo à regra de governança.",
+      "correcao": "",
       "tipo": "ia"
     }
   ],
@@ -87,21 +87,21 @@
     {
       "medida": "Contratações",
       "valor": 180489.0,
-      "segundos": 4.7,
+      "segundos": 2.9,
       "plausivel": true,
       "pct": false
     },
     {
       "medida": "Contratações inadimplentes 30+",
       "valor": 29903.0,
-      "segundos": 3.2,
+      "segundos": 2.7,
       "plausivel": true,
       "pct": false
     },
     {
       "medida": "% contratações inadimplentes 30+",
       "valor": 0.16567768672883113,
-      "segundos": 2.9,
+      "segundos": 2.8,
       "plausivel": true,
       "pct": true
     },
