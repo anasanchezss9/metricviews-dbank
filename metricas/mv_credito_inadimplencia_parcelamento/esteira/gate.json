@@ -1,0 +1,116 @@
+{
+  "aprovado": false,
+  "regras_ok": 9,
+  "regras_total": 11,
+  "mensagem": "Reprovado: 2 de 11 regras ou testes não passaram",
+  "regras": [
+    {
+      "id": "nome",
+      "nome": "Nome no padrão mv_credito_<assunto>",
+      "ok": true,
+      "detalhe": "mv_credito_inadimplencia_parcelamento",
+      "correcao": ""
+    },
+    {
+      "id": "descricao",
+      "nome": "Descrição da metric view",
+      "ok": true,
+      "detalhe": "207 caracteres (mínimo 30)",
+      "correcao": ""
+    },
+    {
+      "id": "campos_descritos",
+      "nome": "Medidas e dimensões descritas",
+      "ok": true,
+      "detalhe": "todas descritas",
+      "correcao": ""
+    },
+    {
+      "id": "sinonimos",
+      "nome": "Sinônimos para o Genie",
+      "ok": false,
+      "detalhe": "4 sem sinônimos: dimensão Safra da contratação, dimensão Faixa de parcelas, dimensão produto, medida Parcelas médias por contratação",
+      "correcao": "Adicione sinônimos com os termos que o negócio usa (por exemplo, 'pontualidade')."
+    },
+    {
+      "id": "formato_pct",
+      "nome": "Percentuais com formato de porcentagem",
+      "ok": true,
+      "detalhe": "1 medida(s) de razão",
+      "correcao": ""
+    },
+    {
+      "id": "lgpd",
+      "nome": "Sem dado pessoal exposto (LGPD)",
+      "ok": true,
+      "detalhe": "nenhuma coluna com a tag classificacao = pii",
+      "correcao": ""
+    },
+    {
+      "id": "fonte",
+      "nome": "Fonte na camada refined certificada",
+      "ok": true,
+      "detalhe": "2 tabela(s) em dbank_credito_refined, todas certificadas",
+      "correcao": ""
+    },
+    {
+      "id": "joins",
+      "nome": "Joins pelas chaves estrangeiras declaradas",
+      "ok": true,
+      "detalhe": "1 join(s) conferido(s) com as FKs do Unity Catalog",
+      "correcao": ""
+    },
+    {
+      "id": "execucao",
+      "nome": "Todas as medidas executam em homologação (até 15 s)",
+      "ok": true,
+      "detalhe": "4 de 4 executaram",
+      "correcao": "Corrija a expressão que falhou."
+    },
+    {
+      "id": "plausivel",
+      "nome": "Valores plausíveis",
+      "ok": true,
+      "detalhe": "todos plausíveis",
+      "correcao": "Revise a fórmula: um percentual precisa ficar entre 0 e 100%."
+    },
+    {
+      "id": "ia_segmento_cliente",
+      "nome": "Métricas de inadimplência e PDD abrem por segmento do cliente",
+      "ok": false,
+      "detalhe": "A metric view mede inadimplência (contratacoes_inadimplentes_30, pct_contratacoes_inadimplentes_30) mas não possui uma dimensão com o segmento do cliente.",
+      "correcao": "Adicione a dimensão segmento (cliente.segmento), usada pelo comitê de risco para comparar os segmentos.",
+      "tipo": "ia"
+    }
+  ],
+  "valores": [
+    {
+      "medida": "Contratações",
+      "valor": 180489.0,
+      "segundos": 4.7,
+      "plausivel": true,
+      "pct": false
+    },
+    {
+      "medida": "Contratações inadimplentes 30+",
+      "valor": 29903.0,
+      "segundos": 3.2,
+      "plausivel": true,
+      "pct": false
+    },
+    {
+      "medida": "% contratações inadimplentes 30+",
+      "valor": 0.16567768672883113,
+      "segundos": 2.9,
+      "plausivel": true,
+      "pct": true
+    },
+    {
+      "medida": "Parcelas médias por contratação",
+      "valor": 4.6573309176736535,
+      "segundos": 2.9,
+      "plausivel": true,
+      "pct": false
+    }
+  ]
+}

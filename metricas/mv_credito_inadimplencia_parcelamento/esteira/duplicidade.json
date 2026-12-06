@@ -1,0 +1,46 @@
+{
+  "veredito": "PARECIDA",
+  "resumo": "A candidata trata do mesmo tema da métrica oficial de inadimplência 30+, mas conta contratações em vez de somar saldo em reais e calcula números diferentes; nenhuma medida repete uma certificada e a de parcelas médias não tem equivalente.",
+  "comparacoes": [
+    {
+      "medida_candidata": "% contratações inadimplentes 30+",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+      "medida_existente": "Inadimplência 30+",
+      "dono_nome": "Marina Costa",
+      "dono_email": "ana.sanchez+marina@databricks.com",
+      "evidencia": "Fórmula: a candidata faz COUNT(DISTINCT id_contratacao) FILTER (dias_atraso > 30) dividido por COUNT(DISTINCT id_contratacao) em fato_parcela com vencimento até 27/11/2026, contando contratações e incluindo parcelas já pagas. A certificada divide SUM(CASE WHEN dias_atraso > 30 THEN valor - valor_pago ELSE 0 END) por SUM(valor), ou seja, saldo em aberto em reais sobre a carteira. A candidata não tem a dimensão mes_vencimento, então a fórmula dela foi reproduzida direto em fato_parcela. Valores de jun a out/2026, candidata x certificada: 4,72% x 3,58%; 5,18% x 3,64%; 10,12% x 6,12%; 10,19% x 6,22%; 10,06% x 5,88%. A reprodução da fórmula certificada em fato_parcela deu exatamente os valores do MEASURE(inadimplencia_30). Por produto, candidata x certificada: cartão 13,0% x 3,9%; consignado 24,5% x 4,0%; empréstimo pessoal 20,2% x 4,1%.",
+      "veredito": "PARECIDA"
+    },
+    {
+      "medida_candidata": "Contratações inadimplentes 30+",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+      "medida_existente": "Clientes inadimplentes 30+",
+      "dono_nome": "Marina Costa",
+      "dono_email": "ana.sanchez+marina@databricks.com",
+      "evidencia": "Fórmula: a candidata conta contratações distintas (id_contratacao) com dias_atraso > 30, mesmo que a parcela já esteja paga. A certificada conta clientes distintos (id_cliente) com dias_atraso > 30 AND valor > valor_pago, ou seja, só parcelas em aberto. Valores de jun a out/2026, candidata (reproduzida) x MEASURE certificado: 2686 x 2514; 3081 x 2882; 6182 x 5148; 6310 x 5289; 6575 x 5477.",
+      "veredito": "PARECIDA"
+    },
+    {
+      "medida_candidata": "Contratações",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_receita_bruta",
+      "medida_existente": "Contratações",
+      "dono_nome": "Paulo Siqueira",
+      "dono_email": "ana.sanchez+paulo@databricks.com",
+      "evidencia": "Fórmula: a candidata faz COUNT(DISTINCT id_contratacao) em fato_parcela, contando só contratações com parcela vencida até 27/11/2026. A certificada faz COUNT(id_contratacao) em fato_contratacao, por mês de contratação. As fontes e os filtros são diferentes. A certificada não tem mes_vencimento, então comparei por produto, candidata x certificada: cartão 108072 x 117874; consignado 27056 x 29505; empréstimo pessoal 45361 x 49467.",
+      "veredito": "PARECIDA"
+    },
+    {
+      "medida_candidata": "Parcelas médias por contratação",
+      "metrica_existente": "",
+      "medida_existente": "",
+      "dono_nome": "",
+      "dono_email": "",
+      "evidencia": "AVG(contratacao.num_parcelas) FILTER (WHERE parcela = 1): nenhuma métrica certificada (inadimplência, PDD, receita bruta, limite) mede a quantidade média de parcelas contratadas. Nenhuma certificada tem o mesmo nome da candidata, então nenhuma foi ignorada.",
+      "veredito": "NOVA"
+    }
+  ],
+  "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+  "dono_email": "ana.sanchez+marina@databricks.com",
+  "motor": "Genie Code (tarefa de job)",
+  "dono_nome": "Marina Costa"
+}
