@@ -1,0 +1,89 @@
+# Regras de governança da esteira de metric views, editadas no MetricViews Ops.
+regras:
+- id: nome
+  nome: Nome no padrão mv_credito_<assunto>
+  tipo: fixa
+  ativa: true
+  parametros:
+    padrao: mv_credito_[a-z0-9_]+
+  criterio: O nome da metric view segue o padrão do domínio.
+  como_corrigir: ''
+- id: descricao
+  nome: Descrição da metric view
+  tipo: fixa
+  ativa: true
+  parametros:
+    minimo: 30
+  criterio: A metric view explica o que mede e para quem.
+  como_corrigir: ''
+- id: campos_descritos
+  nome: Medidas e dimensões descritas
+  tipo: fixa
+  ativa: true
+  parametros: {}
+  criterio: Toda medida e dimensão tem descrição.
+  como_corrigir: ''
+- id: sinonimos
+  nome: Sinônimos para o Genie
+  tipo: fixa
+  ativa: true
+  parametros: {}
+  criterio: Toda medida e dimensão tem sinônimos com os termos do negócio.
+  como_corrigir: ''
+- id: formato_pct
+  nome: Percentuais com formato de porcentagem
+  tipo: fixa
+  ativa: true
+  parametros: {}
+  criterio: Medidas que são uma divisão usam o formato de porcentagem.
+  como_corrigir: ''
+- id: lgpd
+  nome: Sem dado pessoal exposto (LGPD)
+  tipo: fixa
+  ativa: true
+  parametros: {}
+  criterio: Nenhuma dimensão ou medida usa coluna com a tag classificacao = pii.
+  como_corrigir: ''
+- id: fonte
+  nome: Fonte na camada refined certificada
+  tipo: fixa
+  ativa: true
+  parametros: {}
+  criterio: Todas as tabelas vêm da refined e têm a tag certified.
+  como_corrigir: ''
+- id: joins
+  nome: Joins pelas chaves estrangeiras declaradas
+  tipo: fixa
+  ativa: true
+  parametros: {}
+  criterio: Os joins usam as FKs declaradas no Unity Catalog.
+  como_corrigir: ''
+- id: execucao
+  nome: Todas as medidas executam em homologação
+  tipo: fixa
+  ativa: true
+  parametros:
+    max_segundos: 15
+  criterio: Cada medida roda em homologação dentro do tempo máximo (segundos).
+  como_corrigir: ''
+- id: plausivel
+  nome: Valores plausíveis
+  tipo: fixa
+  ativa: true
+  parametros: {}
+  criterio: Percentuais entre 0 e 100% e valores não negativos.
+  como_corrigir: ''
+- id: ia_segmento_cliente
+  nome: Métricas de inadimplência e PDD abrem por segmento do cliente
+  tipo: ia
+  ativa: true
+  parametros: {}
+  criterio: Se a metric view mede inadimplência, atraso ou PDD (provisão para devedores duvidosos), ela precisa ter uma dimensão com o segmento do cliente. Para outros temas, a regra não se aplica e passa.
+  como_corrigir: Adicione a dimensão segmento (cliente.segmento), usada pelo comitê de risco para comparar os segmentos.
+- id: ia_54ff1f97
+  nome: Inadimplência e atraso informam o corte de dias
+  tipo: ia
+  ativa: true
+  parametros: {}
+  criterio: Toda medida de inadimplência ou de atraso diz no nome de exibição qual é o corte de dias de atraso, por exemplo 30+, 60+ ou 90+. Medidas que não falam de atraso passam.
+  como_corrigir: Coloque o corte no nome de exibição da medida, por exemplo "Dias médios de atraso 30+" ou "Inadimplência 30+".
