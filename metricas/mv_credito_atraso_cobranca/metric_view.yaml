@@ -1,0 +1,57 @@
+version: 1.1
+
+source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+
+joins:
+  - name: cliente
+    source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+    "on": source.id_cliente = cliente.id_cliente
+  - name: contratacao
+    source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+    "on": source.id_contratacao = contratacao.id_contratacao
+
+comment: "Atraso da carteira para a régua de cobrança: valor e percentual em atraso\
+  \ acima de 30 dias por mês e segmento."
+
+dimensions:
+  - name: mes_vencimento
+    expr: "DATE_TRUNC('MONTH', source.data_vencimento)"
+    comment: Mês em que a parcela vence
+    display_name: Mês de vencimento
+    synonyms:
+      - mês
+
+  - name: segmento
+    expr: cliente.segmento
+    comment: Segmento de relacionamento
+    display_name: Segmento do cliente
+    synonyms:
+      - segmento
+
+measures:
+  - name: valor_atraso_acima_30
+    expr: "SUM(IF(source.dias_atraso > 30, source.valor - source.valor_pago, 0))"
+    comment: "Valor não pago das parcelas com atraso maior que 30 dias, para priorizar\
+      \ a cobrança"
+    display_name: Valor em atraso acima de 30 dias
+    format:
+      type: currency
+      currency_code: BRL
+    synonyms:
+      - valor para cobrança
+      - atraso 30
+
+  - name: percentual_atraso_acima_30
+    expr: "SUM(IF(source.dias_atraso > 30, source.valor - source.valor_pago, 0)) /\
+      \ SUM(source.valor)"
+    comment: "Valor em atraso acima de 30 dias sobre o total das parcelas, para a\
+      \ régua de cobrança"
+    display_name: Percentual em atraso acima de 30 dias
+    format:
+      type: percentage
+      decimal_places:
+        type: exact
+        places: 2
+    synonyms:
+      - percentual em atraso
+      - atraso %

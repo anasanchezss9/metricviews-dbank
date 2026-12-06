@@ -1,0 +1,9 @@
+{
+  "promocao_id": "15c41e7a7a",
+  "tentativa": 1,
+  "analista": "ana.sanchez@databricks.com",
+  "analista_nome": "Ana Sanchez",
+  "area": "Cobrança",
+  "dev": "field_toolbox_catalog.dbank_credito_dev.mv_credito_atraso_cobranca",
+  "criado_em": "2026-12-06 16:55:28"
+}
