@@ -18,52 +18,31 @@ dimensions:
     expr: "DATE_TRUNC('MONTH', source.data_vencimento)"
     comment: Mês em que a parcela vence
     display_name: Mês de vencimento
-    synonyms:
-      - mês
-      - competência
 
   - name: segmento
     expr: cliente.segmento
     comment: Segmento de relacionamento
     display_name: Segmento do cliente
-    synonyms:
-      - segmento
-      - perfil de relacionamento
+
+  - name: cpf_cliente
+    expr: cliente.cpf
+    display_name: CPF do cliente
 
   - name: produto
     expr: contratacao.produto
-    comment: "Cartão de crédito, Empréstimo pessoal ou Consignado"
     display_name: Produto de crédito
-    synonyms:
-      - produto
-      - modalidade
 
 measures:
   - name: parcelas_pagas_em_dia
     expr: COUNT(CASE WHEN source.status = 'Paga em dia' THEN 1 END)
-    comment: Quantidade de parcelas pagas até a data de vencimento
     display_name: Parcelas pagas em dia
-    synonyms:
-      - pagamentos em dia
-      - parcelas pontuais
 
   - name: taxa_pagamento_em_dia
-    expr: "try_divide(COUNT(CASE WHEN source.status = 'Paga em dia' THEN 1 END), COUNT(CASE\
-      \ WHEN source.status <> 'A vencer' THEN 1 END))"
-    comment: Parcelas pagas em dia divididas pelas parcelas já vencidas
+    expr: COUNT(CASE WHEN source.status = 'Paga em dia' THEN 1 END) / COUNT(CASE WHEN
+      source.status <> 'A vencer' THEN 1 END)
     display_name: Taxa de pagamento em dia
-    format:
-      type: percentage
-      decimal_places:
-        type: exact
-        places: 2
-    synonyms:
-      - pontualidade
-      - adimplência no vencimento
 
   - name: dias_medios_atraso
     expr: AVG(CASE WHEN source.dias_atraso > 0 THEN source.dias_atraso END)
     comment: Média de dias de atraso das parcelas que atrasaram
     display_name: Dias médios de atraso
-    synonyms:
-      - atraso médio

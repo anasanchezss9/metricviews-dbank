@@ -1,9 +1,9 @@
 {
-  "promocao_id": "c347bb7153",
-  "tentativa": 1,
+  "promocao_id": "e17334e0fb",
+  "tentativa": 2,
   "analista": "ana.sanchez@databricks.com",
   "analista_nome": "Ana Sanchez",
   "area": "Estratégia de Crédito",
   "dev": "field_toolbox_catalog.dbank_credito_dev.mv_credito_pagamentos",
-  "criado_em": "2026-12-06 09:30:34"
+  "criado_em": "2026-12-06 16:55:27"
 }
