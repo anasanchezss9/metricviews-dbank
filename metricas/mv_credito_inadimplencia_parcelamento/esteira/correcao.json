@@ -1,0 +1,20 @@
+{
+  "resumo": "Corrigi as duas regras que falharam: adicionei sinônimos de negócio nos 4 itens que não tinham e criei a dimensão segmento do cliente (cliente.segmento). O rascunho foi criado, as 4 medidas rodaram sem erro (inadimplência 30+ geral de 16,57%, de 3,24% no Private a 25,90% no Essencial) e o rascunho foi apagado.",
+  "mudancas": [
+    {
+      "regra": "Sinônimos para o Genie",
+      "mudanca": "Adicionei sinônimos de negócio nas dimensões safra (safra, mês da contratação, mês de originação, coorte), faixa_parcelas (faixa de prazo, quantidade de parcelas, parcelamento, prazo) e produto (produto de crédito, linha de crédito, modalidade), e na medida parcelas_medias_por_contratacao (prazo médio, média de parcelas, número médio de parcelas)."
+    },
+    {
+      "regra": "Métricas de inadimplência e PDD abrem por segmento do cliente",
+      "mudanca": "Adicionei a dimensão segmento (expr contratacao.cliente.segmento, o caminho do join aninhado cliente), com descrição, display_name e sinônimos, e citei o segmento na descrição da metric view, sem mudar os joins, a fonte, os nomes nem a lógica das medidas."
+    }
+  ],
+  "regras_antes": 9,
+  "regras_total": 11,
+  "status": "aplicada",
+  "aplicada_em": "2026-12-06 09:22:13",
+  "desfeita_em": null,
+  "run_url": "https://fevm-field-toolbox.cloud.databricks.com/?o=7474654658947096#job/566449040756617/run/194933728510248",
+  "regras_proposta": 11
+}

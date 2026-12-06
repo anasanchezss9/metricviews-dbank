@@ -1,88 +1,68 @@
 version: 1.1
-
+comment: Inadimplência por safra, faixa de parcelas, produto e segmento do cliente, para avaliar se a expansão para 10 a 12 parcelas trouxe inadimplência. Considera apenas parcelas com vencimento até 27/11/2026. Não usa valores em reais.
 source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
-
-joins:
-  - name: contratacao
-    source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
-    "on": source.id_contratacao = contratacao.id_contratacao
-    joins:
-      - name: cliente
-        source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
-        "on": contratacao.id_cliente = cliente.id_cliente
-        cardinality: many_to_one
-    cardinality: many_to_one
-
 filter: source.data_vencimento <= DATE'2026-11-27'
-
-comment: "Inadimplência por safra, faixa de parcelas e produto, para avaliar se a\
-  \ expansão para 10 a 12 parcelas trouxe inadimplência. Considera apenas parcelas\
-  \ com vencimento até 27/11/2026. Não usa valores em reais."
-
+joins:
+- name: contratacao
+  source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+  'on': source.id_contratacao = contratacao.id_contratacao
+  joins:
+  - name: cliente
+    source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+    'on': contratacao.id_cliente = cliente.id_cliente
+    cardinality: many_to_one
+  cardinality: many_to_one
 dimensions:
-  - name: safra
-    expr: "DATE_TRUNC('MONTH', contratacao.data_contratacao)"
-    comment: Mês da contratação (safra)
-    display_name: Safra da contratação
-    format:
-      type: date
-      date_format: locale_short_month
-
-  - name: faixa_parcelas
-    expr: |-
-      CASE
-        WHEN contratacao.num_parcelas BETWEEN 1 AND 3 THEN '1 a 3x'
-        WHEN contratacao.num_parcelas BETWEEN 4 AND 6 THEN '4 a 6x'
-        WHEN contratacao.num_parcelas BETWEEN 7 AND 9 THEN '7 a 9x'
-        WHEN contratacao.num_parcelas BETWEEN 10 AND 12 THEN '10 a 12x'
-      END
-    comment: Faixa da quantidade de parcelas contratadas. 10 a 12x está disponível
-      no cartão e no empréstimo pessoal desde jun/2026.
-    display_name: Faixa de parcelas
-
-  - name: produto
-    expr: contratacao.produto
-    comment: "Produto de crédito: Cartão de crédito, Empréstimo pessoal ou Consignado"
-
+- name: safra
+  expr: DATE_TRUNC('MONTH', contratacao.data_contratacao)
+  display_name: Safra da contratação
+  comment: Mês da contratação (safra)
+  synonyms: [safra, mês da contratação, mês de originação, coorte]
+  format:
+    type: date
+    date_format: locale_short_month
+- name: faixa_parcelas
+  expr: "CASE\n  WHEN contratacao.num_parcelas BETWEEN 1 AND 3 THEN '1 a 3x'\n  WHEN contratacao.num_parcelas BETWEEN 4 AND 6 THEN '4 a 6x'\n  WHEN contratacao.num_parcelas BETWEEN 7 AND 9 THEN '7 a 9x'\n  WHEN contratacao.num_parcelas BETWEEN 10 AND 12 THEN '10 a 12x'\nEND"
+  display_name: Faixa de parcelas
+  comment: Faixa da quantidade de parcelas contratadas. 10 a 12x está disponível no cartão e no empréstimo pessoal desde jun/2026.
+  synonyms: [faixa de prazo, quantidade de parcelas, parcelamento, prazo]
+- name: produto
+  expr: contratacao.produto
+  comment: 'Produto de crédito: Cartão de crédito, Empréstimo pessoal ou Consignado'
+  synonyms: [produto de crédito, linha de crédito, modalidade]
+- name: segmento
+  expr: contratacao.cliente.segmento
+  display_name: Segmento do cliente
+  comment: Segmento de relacionamento do cliente (Essencial, Prime, Exclusive ou Private), usado pelo comitê de risco para comparar a inadimplência entre segmentos
+  synonyms: [segmento, segmento de relacionamento, perfil do cliente, carteira]
 measures:
-  - name: contratacoes
-    expr: COUNT(DISTINCT source.id_contratacao)
-    comment: Contratações distintas com ao menos uma parcela vencida até 27/11/2026
-    display_name: Contratações
-    synonyms:
-      - quantidade de contratações
-
-  - name: contratacoes_inadimplentes_30
-    expr: COUNT(DISTINCT source.id_contratacao) FILTER (WHERE source.dias_atraso >
-      30)
-    comment: Contratações distintas com alguma parcela vencida com mais de 30 dias
-      de atraso (inclui parcelas pagas depois de 30 dias de atraso)
-    display_name: Contratações inadimplentes 30+
-    synonyms:
-      - over 30
-      - inadimplência 30+
-
-  - name: pct_contratacoes_inadimplentes_30
-    expr: MEASURE(contratacoes_inadimplentes_30) / MEASURE(contratacoes)
-    comment: Contratações inadimplentes 30+ divididas pelas contratações com parcela
-      vencida
-    display_name: '% contratações inadimplentes 30+'
-    format:
-      type: percentage
-      decimal_places:
-        type: exact
-        places: 1
-    synonyms:
-      - taxa de inadimplência 30+
-      - over 30 %
-
-  - name: parcelas_medias_por_contratacao
-    expr: AVG(contratacao.num_parcelas) FILTER (WHERE source.parcela = 1)
-    comment: Quantidade média de parcelas contratadas. O filtro na parcela 1 conta
-      cada contratação uma vez só.
-    display_name: Parcelas médias por contratação
-    format:
-      type: number
-      decimal_places:
-        type: exact
-        places: 1
+- name: contratacoes
+  expr: COUNT(DISTINCT source.id_contratacao)
+  display_name: Contratações
+  comment: Contratações distintas com ao menos uma parcela vencida até 27/11/2026
+  synonyms: [quantidade de contratações]
+- name: contratacoes_inadimplentes_30
+  expr: COUNT(DISTINCT source.id_contratacao) FILTER (WHERE source.dias_atraso > 30)
+  display_name: Contratações inadimplentes 30+
+  comment: Contratações distintas com alguma parcela vencida com mais de 30 dias de atraso (inclui parcelas pagas depois de 30 dias de atraso)
+  synonyms: [over 30, inadimplência 30+]
+- name: pct_contratacoes_inadimplentes_30
+  expr: MEASURE(contratacoes_inadimplentes_30) / MEASURE(contratacoes)
+  display_name: '% contratações inadimplentes 30+'
+  comment: Contratações inadimplentes 30+ divididas pelas contratações com parcela vencida
+  synonyms: [taxa de inadimplência 30+, over 30 %]
+  format:
+    type: percentage
+    decimal_places:
+      type: exact
+      places: 1
+- name: parcelas_medias_por_contratacao
+  expr: AVG(contratacao.num_parcelas) FILTER (WHERE source.parcela = 1)
+  display_name: Parcelas médias por contratação
+  comment: Quantidade média de parcelas contratadas. O filtro na parcela 1 conta cada contratação uma vez só.
+  synonyms: [prazo médio, média de parcelas, número médio de parcelas]
+  format:
+    type: number
+    decimal_places:
+      type: exact
+      places: 1
