@@ -1,0 +1,68 @@
+version: 1.1
+comment: 'Inadimplência por safra da contratação e perda (parcelas vencidas há mais de 180 dias), por plano, produto e segmento. Contexto: métrica de saída da ação de crédito: o desfecho da parcela, inadimplência e perda, lido por safra. Diretrizes para o agente: use para inadimplência por safra e perda; safras recentes ainda não maturaram, então compare safras com o mesmo tempo de vencimento ou use mv_credito_impacto_acao.'
+source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+joins:
+- name: contratacao
+  source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+  'on': source.id_contratacao = contratacao.id_contratacao
+- name: cliente
+  source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+  'on': source.id_cliente = cliente.id_cliente
+dimensions:
+- name: safra_contratacao
+  expr: DATE_TRUNC('MONTH', contratacao.data_contratacao)
+  display_name: Safra da contratação
+  comment: Mês da contratação que gerou a parcela
+  synonyms: [safra, coorte]
+- name: plano
+  expr: CASE WHEN contratacao.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x' END
+  display_name: Plano de parcelamento
+  comment: Plano de parcelamento da contratação
+  synonyms: [plano, parcelamento]
+- name: produto
+  expr: contratacao.produto
+  display_name: Produto de crédito
+  comment: Cartão de crédito, Empréstimo pessoal ou Consignado
+  synonyms: [produto, modalidade]
+- name: segmento
+  expr: cliente.segmento
+  display_name: Segmento do cliente
+  comment: Segmento de relacionamento
+  synonyms: [segmento]
+measures:
+- name: valor_vencido
+  expr: SUM(CASE WHEN source.data_vencimento <= DATE'2026-11-27' THEN source.valor ELSE 0 END)
+  display_name: Valor vencido
+  comment: 'Valor das parcelas já vencidas na data de referência Granularidade: por parcela.'
+  synonyms: [carteira vencida]
+  format:
+    type: currency
+    currency_code: BRL
+- name: inadimplencia_30_safra
+  expr: try_divide(SUM(CASE WHEN source.dias_atraso > 30 THEN source.valor - source.valor_pago ELSE 0 END), SUM(CASE WHEN source.data_vencimento <= DATE'2026-11-27' THEN source.valor ELSE 0 END))
+  display_name: Inadimplência 30+ da safra
+  comment: 'Saldo em atraso há mais de 30 dias sobre o valor já vencido da safra Granularidade: por parcela, agregada na safra da contratação.'
+  synonyms: [inadimplência por safra]
+  format:
+    type: percentage
+    decimal_places:
+      type: exact
+      places: 2
+- name: perda
+  expr: SUM(CASE WHEN source.status = 'Perda' THEN source.valor - source.valor_pago ELSE 0 END)
+  display_name: Perda
+  comment: 'Saldo das parcelas vencidas há mais de 180 dias Granularidade: por parcela.'
+  synonyms: [perda, write-off, baixa]
+  format:
+    type: currency
+    currency_code: BRL
+- name: indice_perda
+  expr: try_divide(SUM(CASE WHEN source.status = 'Perda' THEN source.valor - source.valor_pago ELSE 0 END), SUM(CASE WHEN source.data_vencimento <= date_sub(DATE'2026-11-27', 180) THEN source.valor ELSE 0 END))
+  display_name: Índice de perda
+  comment: 'Perda sobre o valor das parcelas vencidas há mais de 180 dias Granularidade: por parcela, agregada na safra da contratação.'
+  synonyms: [taxa de perda, loss rate]
+  format:
+    type: percentage
+    decimal_places:
+      type: exact
+      places: 2

@@ -1,0 +1,61 @@
+version: 1.1
+comment: 'Participação dos planos de parcelamento no volume contratado, por mês, produto, plano, segmento e grupo da ação de crédito. Contexto: métrica de entrada da ação de crédito: mostra se a expansão do parcelamento mudou o mix de planos e o volume. Diretrizes para o agente: use para participação por plano e volume por mês; para comparar expostos e base de comparação antes e depois da ação, use mv_credito_impacto_acao.'
+source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+dimensions:
+- name: mes_contratacao
+  expr: DATE_TRUNC('MONTH', source.data_contratacao)
+  display_name: Mês da contratação
+  comment: Mês em que o crédito foi contratado
+  synonyms: [mês, competência, safra]
+- name: produto
+  expr: source.produto
+  display_name: Produto de crédito
+  comment: Cartão de crédito, Empréstimo pessoal ou Consignado
+  synonyms: [produto, modalidade]
+- name: plano
+  expr: CASE WHEN source.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x' END
+  display_name: Plano de parcelamento
+  comment: 'Plano de parcelamento: até 5x ou 6x ou mais'
+  synonyms: [plano, faixa de parcelas, parcelamento]
+- name: segmento_na_contratacao
+  expr: source.segmento_na_contratacao
+  display_name: Segmento na contratação
+  comment: Segmento do cliente na data da contratação
+  synonyms: [segmento, perfil do cliente]
+- name: grupo_acao
+  expr: source.grupo_acao
+  display_name: Grupo na ação de crédito
+  comment: exposto, comparacao ou vazio para quem está fora do público da ação
+  synonyms: [expostos, grupo de controle, base de comparação]
+measures:
+- name: volume_contratado
+  expr: SUM(source.valor_contratado)
+  display_name: Volume contratado
+  comment: 'Soma do valor contratado Granularidade: por contratação.'
+  synonyms: [receita bruta, produção, originação]
+  format:
+    type: currency
+    currency_code: BRL
+- name: volume_6x_ou_mais
+  expr: SUM(CASE WHEN source.num_parcelas >= 6 THEN source.valor_contratado ELSE 0 END)
+  display_name: Volume em 6x ou mais
+  comment: 'Volume contratado em 6 vezes ou mais Granularidade: por contratação.'
+  synonyms: [volume parcelado longo]
+  format:
+    type: currency
+    currency_code: BRL
+- name: participacao_6x_ou_mais
+  expr: try_divide(SUM(CASE WHEN source.num_parcelas >= 6 THEN source.valor_contratado ELSE 0 END), SUM(source.valor_contratado))
+  display_name: Participação de 6x ou mais
+  comment: 'Volume em 6x ou mais dividido pelo volume contratado Granularidade: por contratação.'
+  synonyms: [participação por plano, share 6x, mix de parcelamento]
+  format:
+    type: percentage
+    decimal_places:
+      type: exact
+      places: 2
+- name: contratacoes
+  expr: COUNT(source.id_contratacao)
+  display_name: Contratações
+  comment: 'Quantidade de contratações Granularidade: por contratação.'
+  synonyms: [quantidade de contratos]

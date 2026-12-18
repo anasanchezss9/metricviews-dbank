@@ -1,0 +1,79 @@
+version: 1.1
+comment: 'Impacto de uma ação de crédito no volume contratado e na inadimplência: expostos contra a base de comparação, antes e depois do início da ação (diferença das diferenças). Contexto: métrica de impacto do escopo da PoC: responde o que mudou por causa da ação de crédito, com uma só definição certificada. Diretrizes para o agente: para o efeito de uma ação, use as medidas de impacto sem filtrar grupo nem período, porque elas já comparam expostos e base antes e depois; para ver os quatro números, abra por grupo e período com volume por cliente e inadimplência da 1ª parcela. Valores positivos de impacto na inadimplência são piora.'
+source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+filter: source.grupo_acao IS NOT NULL
+joins:
+- name: acao
+  source: field_toolbox_catalog.dbank_credito_refined.dim_acao_credito
+  'on': source.id_acao = acao.id_acao
+- name: contratacao
+  source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+  'on': source.id_contratacao = contratacao.id_contratacao
+dimensions:
+- name: acao_credito
+  expr: acao.nome
+  display_name: Ação de crédito
+  comment: Nome da ação de crédito
+  synonyms: [ação, campanha, política]
+- name: grupo
+  expr: source.grupo_acao
+  display_name: Grupo
+  comment: exposto ou comparacao, como o cliente estava na data da contratação
+  synonyms: [expostos, grupo de controle, base de comparação]
+- name: periodo
+  expr: CASE WHEN contratacao.data_contratacao >= acao.data_inicio THEN 'depois' WHEN contratacao.data_contratacao >= add_months(acao.data_inicio, -3) THEN 'antes' END
+  display_name: Período
+  comment: antes (3 meses antes do início da ação) ou depois (do início ao fim da ação)
+  synonyms: [antes e depois, período da ação]
+- name: produto
+  expr: contratacao.produto
+  display_name: Produto de crédito
+  comment: Cartão de crédito, Empréstimo pessoal ou Consignado
+  synonyms: [produto, modalidade]
+- name: plano
+  expr: CASE WHEN contratacao.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x' END
+  display_name: Plano de parcelamento
+  comment: Plano de parcelamento da contratação
+  synonyms: [plano, parcelamento]
+- name: segmento_na_contratacao
+  expr: contratacao.segmento_na_contratacao
+  display_name: Segmento na contratação
+  comment: Segmento do cliente na data da contratação
+  synonyms: [segmento, perfil do cliente]
+measures:
+- name: volume_por_cliente
+  expr: try_divide(SUM(CASE WHEN source.parcela = 1 THEN contratacao.valor_contratado END), COUNT(DISTINCT source.id_cliente))
+  display_name: Volume por cliente
+  comment: 'Volume contratado dividido pelos clientes que contrataram (cada contratação conta uma vez, pela primeira parcela) Granularidade: por cliente no período, contando cada contratação uma vez.'
+  synonyms: [volume médio, ticket por cliente]
+  format:
+    type: currency
+    currency_code: BRL
+- name: inadimplencia_30_primeira_parcela
+  expr: try_divide(SUM(CASE WHEN source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND source.dias_atraso > 30 THEN source.valor - source.valor_pago END), SUM(CASE WHEN source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' THEN source.valor END))
+  display_name: Inadimplência 30+ da 1ª parcela
+  comment: 'Saldo da primeira parcela em atraso há mais de 30 dias sobre o valor das primeiras parcelas maturadas: compara safras com a mesma maturação Granularidade: pela primeira parcela de cada contratação, maturada há mais de 30 dias.'
+  synonyms: [first payment default, inadimplência da primeira parcela]
+  format:
+    type: percentage
+    decimal_places:
+      type: exact
+      places: 2
+- name: impacto_volume_por_cliente
+  expr: ((try_divide(SUM(CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN contratacao.valor_contratado END), COUNT(DISTINCT CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN source.id_cliente END))) - (try_divide(SUM(CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN contratacao.valor_contratado END), COUNT(DISTINCT CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN source.id_cliente END)))) - ((try_divide(SUM(CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN contratacao.valor_contratado END), COUNT(DISTINCT CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN source.id_cliente END))) - (try_divide(SUM(CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN contratacao.valor_contratado END), COUNT(DISTINCT CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN source.id_cliente END))))
+  display_name: Impacto no volume por cliente
+  comment: 'Diferença das diferenças: (expostos depois - expostos antes) - (comparação depois - comparação antes) do volume por cliente Granularidade: por ação de crédito (a comparação já combina grupos e períodos).'
+  synonyms: [impacto no volume, impacto na receita, ganho de volume]
+  format:
+    type: currency
+    currency_code: BRL
+- name: impacto_inadimplencia_30
+  expr: ((try_divide(SUM(CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND source.dias_atraso > 30 AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN source.valor - source.valor_pago END), SUM(CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN source.valor END))) - (try_divide(SUM(CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND source.dias_atraso > 30 AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN source.valor - source.valor_pago END), SUM(CASE WHEN source.grupo_acao = 'exposto' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN source.valor END)))) - ((try_divide(SUM(CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND source.dias_atraso > 30 AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN source.valor - source.valor_pago END), SUM(CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND contratacao.data_contratacao >= acao.data_inicio AND contratacao.data_contratacao <= acao.data_fim THEN source.valor END))) - (try_divide(SUM(CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND source.dias_atraso > 30 AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN source.valor - source.valor_pago END), SUM(CASE WHEN source.grupo_acao = 'comparacao' AND source.parcela = 1 AND source.data_vencimento <= DATE'2026-10-28' AND contratacao.data_contratacao >= add_months(acao.data_inicio, -3) AND contratacao.data_contratacao < acao.data_inicio THEN source.valor END))))
+  display_name: Impacto na inadimplência 30+
+  comment: 'Diferença das diferenças da inadimplência 30+ da primeira parcela, em pontos percentuais Granularidade: por ação de crédito (a comparação já combina grupos e períodos).'
+  synonyms: [impacto na inadimplência, efeito na inadimplência, variação da inadimplência]
+  format:
+    type: percentage
+    decimal_places:
+      type: exact
+      places: 2
