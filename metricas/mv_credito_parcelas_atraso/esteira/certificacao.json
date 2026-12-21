@@ -1,0 +1,79 @@
+{
+  "versao": 1,
+  "em": "2026-12-21 09:46:40",
+  "tags": {
+    "`system.certification_status`": "certified",
+    "dono_metrica": "ana.sanchez@databricks.com",
+    "area_responsavel": "Estratégia de Crédito",
+    "aprovado_por": "Rafael Moura",
+    "versao": "1",
+    "publicado_por": "esteira-metric-views"
+  },
+  "linhagem": [
+    {
+      "tipo": "medida",
+      "campo": "parcelas_em_atraso_30",
+      "exibicao": "Parcelas em atraso 30+",
+      "colunas": [
+        {
+          "tabela": "fato_parcela",
+          "coluna": "dias_atraso",
+          "conceito": "cobranca",
+          "pii": false
+        }
+      ]
+    },
+    {
+      "tipo": "medida",
+      "campo": "valor_medio_parcela",
+      "exibicao": "Valor médio da parcela",
+      "colunas": [
+        {
+          "tabela": "fato_parcela",
+          "coluna": "valor",
+          "conceito": "obrigacao",
+          "pii": false
+        }
+      ]
+    },
+    {
+      "tipo": "dimensão",
+      "campo": "mes",
+      "exibicao": "Mês",
+      "colunas": [
+        {
+          "tabela": "fato_contratacao",
+          "coluna": "data_contratacao",
+          "conceito": "contrato",
+          "pii": false
+        }
+      ]
+    },
+    {
+      "tipo": "dimensão",
+      "campo": "plano",
+      "exibicao": "Plano de parcelamento",
+      "colunas": [
+        {
+          "tabela": "fato_contratacao",
+          "coluna": "num_parcelas",
+          "conceito": "produto_plano",
+          "pii": false
+        }
+      ]
+    },
+    {
+      "tipo": "dimensão",
+      "campo": "segmento",
+      "exibicao": "Segmento do cliente",
+      "colunas": [
+        {
+          "tabela": "dim_cliente",
+          "coluna": "segmento",
+          "conceito": "cliente",
+          "pii": false
+        }
+      ]
+    }
+  ]
+}
