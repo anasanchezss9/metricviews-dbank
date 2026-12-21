@@ -1,0 +1,48 @@
+version: 1.1
+
+source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+
+joins:
+  - name: parcela
+    source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+    "on": source.id_contratacao = parcela.id_contratacao
+
+comment: "Parcelas em atraso por plano de parcelamento e mês, para acompanhar a expansã\
+  o do parcelamento."
+
+dimensions:
+  - name: mes
+    expr: "DATE_TRUNC('MONTH', source.data_contratacao)"
+    comment: Mês do contratação
+    display_name: Mês
+    synonyms:
+      - mês
+      - safra
+
+  - name: plano
+    expr: CASE WHEN source.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x' END
+    comment: Plano de parcelamento do contratação
+    display_name: Plano de parcelamento
+    synonyms:
+      - plano
+      - parcelamento
+
+measures:
+  - name: parcelas_em_atraso_30
+    expr: COUNT(CASE WHEN parcela.dias_atraso > 30 THEN 1 END)
+    comment: Quantidade de parcelas com mais de 30 dias de atraso
+    display_name: Parcelas em atraso 30+
+    synonyms:
+      - parcelas atrasadas
+      - parcelas em atraso
+
+  - name: valor_medio_parcela
+    expr: AVG(parcela.valor)
+    comment: Valor médio das parcelas
+    display_name: Valor médio da parcela
+    format:
+      type: currency
+      currency_code: BRL
+    synonyms:
+      - parcela média
+      - ticket da parcela
