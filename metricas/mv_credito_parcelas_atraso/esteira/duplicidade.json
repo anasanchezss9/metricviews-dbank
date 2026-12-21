@@ -1,23 +1,23 @@
 {
   "veredito": "PARECIDA",
-  "resumo": "As duas medidas da candidata falam de temas que já têm métricas certificadas (atraso 30+ e ticket), mas nenhuma chega ao mesmo número, então a candidata não duplica nada certificado. A dimensão de mês da candidata é a safra da contratação e não há mes_vencimento, por isso a comparação por mês de vencimento foi feita refazendo as fórmulas direto na fato_parcela; não havia métrica certificada com o mesmo nome da candidata.",
+  "resumo": "Nenhuma medida da candidata calcula o mesmo número que uma métrica certificada. A contagem de parcelas em atraso 30+ é do mesmo tema que as contagens certificadas de clientes e de contratações inadimplentes 30+, mas os números são diferentes. O valor médio da parcela é novo, mas a fonte é fato_contratacao com join em fato_parcela, sem filtro de vencimento e sem dimensão mes_vencimento (só mes de contratação). Por isso a comparação por mes_vencimento foi feita direto nas tabelas refined, sem MEASURE(); vale revisar com o dono se esse é o grão certo.",
   "comparacoes": [
-    {
-      "medida_candidata": "Parcelas em atraso 30+",
-      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia_parcelamento",
-      "medida_existente": "Contratações inadimplentes 30+",
-      "dono_nome": "Ana Sanchez",
-      "dono_email": "ana.sanchez@databricks.com",
-      "evidencia": "As duas usam a fato_parcela com dias_atraso > 30. A candidata conta parcelas: COUNT(CASE WHEN dias_atraso > 30 THEN 1 END). A certificada conta contratações distintas, COUNT(DISTINCT id_contratacao) FILTER (WHERE dias_atraso > 30), e só considera vencimentos até 2026-11-27. Com MEASURE() por safra os números são diferentes: 2026-06 dá 3542 vs 3110, 2026-07 dá 3526 vs 3176, 2026-08 dá 2531 vs 2379 e 2026-09 dá 1542 vs 1542. Refazendo as fórmulas por mes_vencimento na fonte, de 2026-06 a 2026-10, os valores ficam muito próximos (2481 vs 2481, 2681 vs 2676, 5050 vs 5036, 4788 vs 4788 e 4850 vs 4850), mas só porque nesse recorte quase toda contratação atrasada tem uma parcela atrasada por mês. A unidade é outra (parcela, não contratação) e o número não é o mesmo no agregado.",
-      "veredito": "PARECIDA"
-    },
     {
       "medida_candidata": "Parcelas em atraso 30+",
       "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
       "medida_existente": "Clientes inadimplentes 30+",
       "dono_nome": "Marina Costa",
       "dono_email": "ana.sanchez+marina@databricks.com",
-      "evidencia": "A certificada conta clientes distintos, COUNT(DISTINCT CASE WHEN dias_atraso > 30 AND valor > valor_pago THEN id_cliente END). A candidata conta parcelas e não exige saldo em aberto. Por mes_vencimento, de 2026-06 a 2026-10, a certificada dá 2342, 2526, 4356, 4212 e 4251 via MEASURE(); a fórmula da candidata dá 2481, 2681, 5050, 4788 e 4850.",
+      "evidencia": "Candidata: COUNT(CASE WHEN parcela.dias_atraso > 30 THEN 1 END), conta parcelas a partir de fato_contratacao com join em fato_parcela. Certificada: COUNT(DISTINCT CASE WHEN dias_atraso > 30 AND valor > valor_pago THEN id_cliente END) sobre fato_parcela, conta clientes distintos e só saldo em aberto. Como a candidata não tem mes_vencimento, a contagem dela foi refeita direto nas tabelas refined e a certificada foi lida com MEASURE(). Por mês de vencimento: jun/26 2481 vs 2342, jul/26 2681 vs 2526, ago/26 5050 vs 4356, set/26 4788 vs 4212, out/26 4850 vs 4251. Mesmo tema, grão e valores diferentes.",
+      "veredito": "PARECIDA"
+    },
+    {
+      "medida_candidata": "Parcelas em atraso 30+",
+      "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia_parcelamento",
+      "medida_existente": "Contratações inadimplentes 30+",
+      "dono_nome": "Ana Sanchez",
+      "dono_email": "ana.sanchez@databricks.com",
+      "evidencia": "Candidata conta parcelas com dias_atraso > 30, sem filtro de vencimento. Certificada: COUNT(DISTINCT id_contratacao) FILTER (WHERE dias_atraso > 30), com filtro data_vencimento <= 2026-11-27, conta contratações. Ambas com MEASURE() por safra (mês de contratação; nenhuma das duas tem mes_vencimento): jun/26 803 vs 3110, jul/26 1414 vs 3176, ago/26 1368 vs 2379, set/26 1542 vs 1542, out/26 0 vs 0. Os valores divergem em 3 de 5 meses; a igualdade em set/26 é coincidência de grão e out/26 é zero nas duas.",
       "veredito": "PARECIDA"
     },
     {
@@ -26,12 +26,12 @@
       "medida_existente": "Ticket médio",
       "dono_nome": "Paulo Siqueira",
       "dono_email": "ana.sanchez+paulo@databricks.com",
-      "evidencia": "A candidata calcula AVG(valor) sobre a fato_parcela, ou seja, o valor médio da parcela. A certificada calcula AVG(valor_contratado) sobre a fato_contratacao, o valor médio da contratação. Por mês da contratação os valores ficam em torno de 365 vs 1272 (2026-06 dá 365,50 vs 1272,67). Na fonte, por mes_vencimento de 2026-06 a 2026-10, o valor médio da parcela vai de 376,30 a 347,89. O tema é o mesmo e as duas usam o sinônimo 'ticket', o que pode gerar confusão para o agente, mas o número é diferente.",
-      "veredito": "PARECIDA"
+      "evidencia": "Candidata: AVG(parcela.valor), média por parcela. Certificada mais próxima: AVG(source.valor_contratado), média por contratação. Numerador e grão são diferentes. Nenhuma medida certificada calcula a média do valor da parcela. Valores da candidata: por safra com MEASURE(), de 477,40 a 531,23 em jun-out/26; por mês de vencimento, refeita direto nas tabelas refined, de 347,89 a 376,30.",
+      "veredito": "NOVA"
     }
   ],
-  "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia_parcelamento",
-  "dono_email": "ana.sanchez@databricks.com",
+  "metrica_existente": "field_toolbox_catalog.dbank_credito_prd.mv_credito_inadimplencia",
+  "dono_email": "ana.sanchez+marina@databricks.com",
   "motor": "Genie Code (tarefa de job)",
-  "dono_nome": "Ana Sanchez"
+  "dono_nome": "Marina Costa"
 }
