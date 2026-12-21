@@ -123,14 +123,14 @@
     {
       "medida": "Parcelas em atraso 30+",
       "valor": 9878.0,
-      "segundos": 3.6,
+      "segundos": 3.4,
       "plausivel": true,
       "pct": false
     },
     {
       "medida": "Valor médio da parcela",
       "valor": 515.068366,
-      "segundos": 3.1,
+      "segundos": 2.8,
       "plausivel": true,
       "pct": false
     }
