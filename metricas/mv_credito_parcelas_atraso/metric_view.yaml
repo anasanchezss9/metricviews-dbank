@@ -1,78 +1,44 @@
 version: 1.1
 
-source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
 
 joins:
-  - name: contratacao
-    source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
-    "on": source.id_contratacao = contratacao.id_contratacao
-  - name: cliente
-    source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
-    "on": source.id_cliente = cliente.id_cliente
+  - name: parcela
+    source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
+    "on": source.id_contratacao = parcela.id_contratacao
 
-comment: "Parcelas em atraso por plano de parcelamento, mês da contratação e segmento\
-  \ do cliente, para as áreas de Crédito e Risco acompanharem a expansão do parcelamento.\
-  \ Contexto: área de Crédito e comitê de risco; apoia a decisão de manter, ampliar\
-  \ ou restringir os planos de parcelamento longo por segmento; é uma métrica de impacto\
-  \ na cadeia (mede o atraso resultante das contratações parceladas). Diretrizes para\
-  \ o agente: use esta métrica para perguntas sobre atraso e valor de parcelas por\
-  \ plano, safra de contratação ou segmento; escolha Parcelas em atraso 30+ para volume\
-  \ de inadimplência e Valor médio da parcela para ticket; cada linha é uma parcela,\
-  \ então não divida pelo número de contratações nem some médias de meses diferentes;\
-  \ não analise por nome ou CPF, use o identificador do cliente."
+comment: "Parcelas em atraso por plano de parcelamento e mês, para acompanhar a expansã\
+  o do parcelamento."
 
 dimensions:
   - name: mes
-    expr: "DATE_TRUNC('MONTH', contratacao.data_contratacao)"
-    comment: "Mês da contratação (safra) da parcela, usado por Crédito e Risco para\
-      \ comparar safras de parcelamento."
+    expr: "DATE_TRUNC('MONTH', source.data_contratacao)"
+    comment: Mês do contratação
     display_name: Mês
     synonyms:
       - mês
       - safra
-      - mês da contratação
-      - safra de contratação
 
   - name: plano
-    expr: CASE WHEN contratacao.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x'
-      END
-    comment: "Plano de parcelamento da contratação (até 5x ou 6x ou mais), usado por\
-      \ Crédito para avaliar o parcelamento longo."
+    expr: CASE WHEN source.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x' END
+    comment: Plano de parcelamento do contratação
     display_name: Plano de parcelamento
     synonyms:
       - plano
       - parcelamento
-      - número de parcelas
-      - prazo
-
-  - name: segmento
-    expr: cliente.segmento
-    comment: "Segmento atual do cliente, usado pelo comitê de risco para comparar\
-      \ a inadimplência entre segmentos."
-    display_name: Segmento do cliente
-    synonyms:
-      - segmento
-      - perfil do cliente
-      - carteira
 
 measures:
   - name: parcelas_em_atraso_30
-    expr: COUNT(CASE WHEN source.dias_atraso > 30 THEN 1 END)
-    comment: "Quantidade de parcelas com mais de 30 dias de atraso, para Crédito e\
-      \ Risco acompanharem a inadimplência do parcelamento. Granularidade: por parcela,\
-      \ agregada no mês da contratação."
+    expr: COUNT(CASE WHEN parcela.dias_atraso > 30 THEN 1 END)
+    comment: Quantidade de parcelas com mais de 30 dias de atraso
     display_name: Parcelas em atraso 30+
     synonyms:
       - parcelas atrasadas
       - parcelas em atraso
-      - atraso 30+
-      - over 30
 
   - name: valor_medio_parcela
-    expr: AVG(source.valor)
-    comment: "Valor médio das parcelas em reais, para Crédito acompanhar o ticket\
-      \ da parcela por plano e segmento. Granularidade: por parcela, agregada no mê\
-      s da contratação."
+    expr: AVG(parcela.valor)
+    comment: Valor médio das parcelas
     display_name: Valor médio da parcela
     format:
       type: currency
@@ -80,4 +46,3 @@ measures:
     synonyms:
       - parcela média
       - ticket da parcela
-      - valor médio
