@@ -9,6 +9,9 @@ joins:
 - name: contratacao
   source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
   'on': source.id_contratacao = contratacao.id_contratacao
+- name: cliente
+  source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+  'on': source.id_cliente = cliente.id_cliente
 dimensions:
 - name: acao_credito
   expr: acao.nome
@@ -39,7 +42,12 @@ dimensions:
   expr: contratacao.segmento_na_contratacao
   display_name: Segmento na contratação
   comment: Segmento do cliente na data da contratação
-  synonyms: [segmento, perfil do cliente]
+  synonyms: [segmento na data, perfil do cliente]
+- name: segmento
+  expr: cliente.segmento
+  display_name: Segmento do cliente
+  comment: Segmento atual de relacionamento do cliente
+  synonyms: [segmento, perfil de relacionamento]
 measures:
 - name: volume_por_cliente
   expr: try_divide(SUM(CASE WHEN source.parcela = 1 THEN contratacao.valor_contratado END), COUNT(DISTINCT source.id_cliente))

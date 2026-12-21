@@ -32,8 +32,8 @@ dimensions:
 measures:
 - name: valor_vencido
   expr: SUM(CASE WHEN source.data_vencimento <= DATE'2026-11-27' THEN source.valor ELSE 0 END)
-  display_name: Valor vencido
-  comment: 'Valor das parcelas já vencidas na data de referência Granularidade: por parcela.'
+  display_name: Valor com vencimento até a data de referência
+  comment: 'Valor das parcelas com vencimento até a data de referência (27/11/2026) Granularidade: por parcela.'
   synonyms: [carteira vencida]
   format:
     type: currency
@@ -50,7 +50,7 @@ measures:
       places: 2
 - name: perda
   expr: SUM(CASE WHEN source.status = 'Perda' THEN source.valor - source.valor_pago ELSE 0 END)
-  display_name: Perda
+  display_name: Perda (180+ dias)
   comment: 'Saldo das parcelas vencidas há mais de 180 dias Granularidade: por parcela.'
   synonyms: [perda, write-off, baixa]
   format:
@@ -58,7 +58,7 @@ measures:
     currency_code: BRL
 - name: indice_perda
   expr: try_divide(SUM(CASE WHEN source.status = 'Perda' THEN source.valor - source.valor_pago ELSE 0 END), SUM(CASE WHEN source.data_vencimento <= date_sub(DATE'2026-11-27', 180) THEN source.valor ELSE 0 END))
-  display_name: Índice de perda
+  display_name: Índice de perda (180+ dias)
   comment: 'Perda sobre o valor das parcelas vencidas há mais de 180 dias Granularidade: por parcela, agregada na safra da contratação.'
   synonyms: [taxa de perda, loss rate]
   format:
