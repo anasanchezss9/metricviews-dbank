@@ -1,48 +1,40 @@
 version: 1.1
-
-source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
-
+comment: 'Parcelas em atraso e valor médio da parcela por plano de parcelamento, mês de contratação e segmento do cliente, para a área de Crédito e o comitê de risco acompanharem a expansão do parcelamento. Contexto: área de Crédito/Risco do dbank; apoia a decisão de expandir ou restringir os planos de parcelamento longos (6x ou mais) por segmento; é uma métrica de saída da cadeia (resultado da carteira de parcelas, depois da contratação). Diretrizes para o agente: use esta métrica para perguntas sobre atraso de parcelas e valor de parcela por plano, mês de contratação ou segmento; escolha parcelas_em_atraso_30 para volume de inadimplência (mais de 30 dias) e valor_medio_parcela para ticket da parcela; não some médias entre meses ou planos (recalcule a média), não use esta métrica para saldo devedor ou PDD e não analise por nome ou CPF do cliente (use id_cliente).'
+source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
 joins:
-  - name: parcela
-    source: field_toolbox_catalog.dbank_credito_refined.fato_parcela
-    "on": source.id_contratacao = parcela.id_contratacao
-
-comment: "Parcelas em atraso por plano de parcelamento e mês, para acompanhar a expansã\
-  o do parcelamento."
-
+- name: contratacao
+  source: field_toolbox_catalog.dbank_credito_refined.fato_contratacao
+  'on': source.id_contratacao = contratacao.id_contratacao
+- name: cliente
+  source: field_toolbox_catalog.dbank_credito_refined.dim_cliente
+  'on': source.id_cliente = cliente.id_cliente
 dimensions:
-  - name: mes
-    expr: "DATE_TRUNC('MONTH', source.data_contratacao)"
-    comment: Mês do contratação
-    display_name: Mês
-    synonyms:
-      - mês
-      - safra
-
-  - name: plano
-    expr: CASE WHEN source.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x' END
-    comment: Plano de parcelamento do contratação
-    display_name: Plano de parcelamento
-    synonyms:
-      - plano
-      - parcelamento
-
+- name: mes
+  expr: DATE_TRUNC('MONTH', contratacao.data_contratacao)
+  display_name: Mês
+  comment: Mês em que o contrato de crédito parcelado foi assinado (safra da contratação), para a área de Crédito comparar safras
+  synonyms: [mês, safra, mês de contratação]
+- name: plano
+  expr: CASE WHEN contratacao.num_parcelas >= 6 THEN '6x ou mais' ELSE 'até 5x' END
+  display_name: Plano de parcelamento
+  comment: Plano de parcelamento do contrato (até 5x ou 6x ou mais), para a área de Crédito acompanhar a expansão dos planos longos
+  synonyms: [plano, parcelamento, número de parcelas]
+- name: segmento
+  expr: cliente.segmento
+  display_name: Segmento do cliente
+  comment: Segmento atual do cliente dono da parcela, usado pelo comitê de risco para comparar o atraso entre segmentos
+  synonyms: [segmento, perfil do cliente, carteira]
 measures:
-  - name: parcelas_em_atraso_30
-    expr: COUNT(CASE WHEN parcela.dias_atraso > 30 THEN 1 END)
-    comment: Quantidade de parcelas com mais de 30 dias de atraso
-    display_name: Parcelas em atraso 30+
-    synonyms:
-      - parcelas atrasadas
-      - parcelas em atraso
-
-  - name: valor_medio_parcela
-    expr: AVG(parcela.valor)
-    comment: Valor médio das parcelas
-    display_name: Valor médio da parcela
-    format:
-      type: currency
-      currency_code: BRL
-    synonyms:
-      - parcela média
-      - ticket da parcela
+- name: parcelas_em_atraso_30
+  expr: COUNT(CASE WHEN source.dias_atraso > 30 THEN 1 END)
+  display_name: Parcelas em atraso 30+
+  comment: 'Quantidade de parcelas com mais de 30 dias de atraso, para a área de Crédito e o comitê de risco medirem a inadimplência do parcelamento. Granularidade: por parcela, agregada no mês de contratação do contrato.'
+  synonyms: [parcelas atrasadas, parcelas em atraso, atraso 30+, over 30]
+- name: valor_medio_parcela
+  expr: AVG(source.valor)
+  display_name: Valor médio da parcela
+  comment: 'Valor médio das parcelas em reais, para a área de Crédito acompanhar o ticket das parcelas por plano e segmento. Granularidade: por parcela, agregada no mês de contratação do contrato.'
+  synonyms: [parcela média, ticket da parcela, valor médio]
+  format:
+    type: currency
+    currency_code: BRL
