@@ -1,0 +1,36 @@
+{
+  "resumo": "A metric view agora parte da tabela de parcelas e faz joins muitos-para-um com contratação e cliente pelas chaves estrangeiras declaradas. Com isso as medidas batem com a fonte (28.855 parcelas em atraso 30+ e valor médio de R$ 350,18), a abertura por segmento foi incluída e a descrição ganhou as seções de contexto e de diretrizes para o agente.",
+  "mudancas": [
+    {
+      "regra": "Granularidade explícita em cada medida",
+      "mudanca": "Acrescentei 'Granularidade: por parcela, agregada no mês da contratação.' no fim da descrição de Parcelas em atraso 30+ e de Valor médio da parcela."
+    },
+    {
+      "regra": "Contexto de negócio documentado",
+      "mudanca": "Acrescentei à descrição da metric view a seção 'Contexto:' com a área (Crédito e comitê de risco), a decisão que a métrica apoia (manter, ampliar ou restringir o parcelamento longo) e a posição na cadeia (impacto)."
+    },
+    {
+      "regra": "Diretrizes para o agente (LLM)",
+      "mudanca": "Acrescentei a seção 'Diretrizes para o agente:' dizendo quando usar a métrica, qual medida escolher em cada caso, que não se deve somar médias de meses e que a análise por pessoa usa o id do cliente, nunca nome ou CPF."
+    },
+    {
+      "regra": "Joins pelas chaves estrangeiras declaradas",
+      "mudanca": "Os joins agora usam as FKs declaradas na refined: fato_parcela.id_contratacao para fato_contratacao e fato_parcela.id_cliente para dim_cliente. Para isso a fonte passou a ser fato_parcela, e as medidas e dimensões passaram a referenciar source e contratacao, com a mesma lógica."
+    },
+    {
+      "regra": "Agregações validadas contra a fonte",
+      "mudanca": "Troquei o join um-para-muitos (contratação com parcela) por joins muitos-para-um a partir de fato_parcela, cujas chaves do lado direito são PK. No rascunho as medidas deram 28855 e 350.184478, os mesmos valores calculados direto em fato_parcela."
+    },
+    {
+      "regra": "Métricas de inadimplência e PDD abrem por segmento do cliente",
+      "mudanca": "Incluí a dimensão segmento (cliente.segmento), com descrição e sinônimos; as linhas por segmento e plano somam as 28855 parcelas em atraso."
+    }
+  ],
+  "regras_antes": 10,
+  "regras_total": 16,
+  "status": "aplicada",
+  "aplicada_em": "2026-12-21 09:42:40",
+  "desfeita_em": null,
+  "run_url": "https://fevm-field-toolbox.cloud.databricks.com/?o=7474654658947096#job/566449040756617/run/527766539621645",
+  "regras_proposta": 16
+}
