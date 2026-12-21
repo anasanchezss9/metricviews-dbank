@@ -1,8 +1,8 @@
 {
-  "aprovado": false,
-  "regras_ok": 10,
+  "aprovado": true,
+  "regras_ok": 16,
   "regras_total": 16,
-  "mensagem": "Reprovado: 6 de 16 regras ou testes não passaram",
+  "mensagem": "Aprovado: 16 de 16 regras e testes",
   "regras": [
     {
       "id": "nome",
@@ -15,7 +15,7 @@
       "id": "descricao",
       "nome": "Descrição da metric view",
       "ok": true,
-      "detalhe": "95 caracteres (mínimo 30)",
+      "detalhe": "866 caracteres (mínimo 30)",
       "correcao": ""
     },
     {
@@ -42,23 +42,23 @@
     {
       "id": "granularidade",
       "nome": "Granularidade explícita em cada medida",
-      "ok": false,
-      "detalhe": "2 sem granularidade: Parcelas em atraso 30+, Valor médio da parcela",
-      "correcao": "No fim da descrição de cada medida, escreva 'Granularidade: ...' (por exemplo, 'Granularidade: por pedido' ou 'por parcela, agregada no mês de vencimento')."
+      "ok": true,
+      "detalhe": "2 medida(s) com granularidade",
+      "correcao": ""
     },
     {
       "id": "contexto_negocio",
       "nome": "Contexto de negócio documentado",
-      "ok": false,
-      "detalhe": "a descrição não tem a seção 'Contexto:'",
-      "correcao": "Na descrição da metric view, acrescente 'Contexto: ...' com a área, a decisão que a métrica apoia e onde ela entra na cadeia (entrada, saída ou impacto)."
+      "ok": true,
+      "detalhe": "seção Contexto presente",
+      "correcao": ""
     },
     {
       "id": "diretrizes_llm",
       "nome": "Diretrizes para o agente (LLM)",
-      "ok": false,
-      "detalhe": "a descrição não tem a seção 'Diretrizes para o agente:'",
-      "correcao": "Na descrição da metric view, acrescente 'Diretrizes para o agente: ...' dizendo quando usar a métrica, que medida escolher e o que não fazer (por exemplo, não somar meses de um saldo)."
+      "ok": true,
+      "detalhe": "seção Diretrizes para o agente presente",
+      "correcao": ""
     },
     {
       "id": "lgpd",
@@ -71,15 +71,15 @@
       "id": "fonte",
       "nome": "Fonte na camada refined certificada",
       "ok": true,
-      "detalhe": "2 tabela(s) em dbank_credito_refined, todas certificadas",
+      "detalhe": "3 tabela(s) em dbank_credito_refined, todas certificadas",
       "correcao": ""
     },
     {
       "id": "joins",
       "nome": "Joins pelas chaves estrangeiras declaradas",
-      "ok": false,
-      "detalhe": "sem FK: parcela",
-      "correcao": "Use nos joins as colunas que têm chave estrangeira declarada na refined."
+      "ok": true,
+      "detalhe": "2 join(s) conferido(s) com as FKs do Unity Catalog",
+      "correcao": ""
     },
     {
       "id": "execucao",
@@ -98,23 +98,23 @@
     {
       "id": "agregacoes_validadas",
       "nome": "Agregações validadas contra a fonte",
-      "ok": false,
-      "detalhe": "0 de 2 medida(s) conferem com a fonte (tolerância 0.01%); o join parcela repete a chave id_contratacao em 526893 linha(s) e multiplica as medidas; Parcelas em atraso 30+ deu 9878.0 na metric view e 28855.0 recalculada na fonte com os joins; Valor médio da parcela deu 515.068366 na metric view e 350.184478 recalculada na fonte com os joins",
-      "correcao": "Use só joins muitos-para-um, com a chave do lado direito única (a dimensão), e confira o filtro: a medida precisa dar o mesmo número calculado direto na tabela."
+      "ok": true,
+      "detalhe": "2 de 2 medida(s) conferem com a fonte (tolerância 0.01%)",
+      "correcao": ""
     },
     {
       "id": "ia_segmento_cliente",
       "nome": "Métricas de inadimplência e PDD abrem por segmento do cliente",
-      "ok": false,
-      "detalhe": "A metric view mede atraso (parcelas_em_atraso_30) mas não possui a dimensão 'segmento' do cliente entre suas dimensões.",
-      "correcao": "Adicione a dimensão segmento (cliente.segmento), usada pelo comitê de risco para comparar os segmentos.",
+      "ok": true,
+      "detalhe": "A metric view mede atraso (parcelas_em_atraso_30) e já possui a dimensão 'segmento' com a expressão cliente.segmento, atendendo à regra de governança.",
+      "correcao": "",
       "tipo": "ia"
     },
     {
       "id": "ia_54ff1f97",
       "nome": "Inadimplência e atraso informam o corte de dias",
       "ok": true,
-      "detalhe": "A medida 'parcelas_em_atraso_30' já indica o corte de dias no display_name ('Parcelas em atraso 30+'), e a medida 'valor_medio_parcela' não se refere a atraso ou inadimplência, portanto não precisa de corte.",
+      "detalhe": "A medida 'parcelas_em_atraso_30' indica o corte de dias no display_name ('Parcelas em atraso 30+'), e a medida 'valor_medio_parcela' não trata de atraso ou inadimplência, portanto não precisa de corte.",
       "correcao": "",
       "tipo": "ia"
     }
@@ -122,15 +122,15 @@
   "valores": [
     {
       "medida": "Parcelas em atraso 30+",
-      "valor": 9878.0,
-      "segundos": 5.9,
+      "valor": 28855.0,
+      "segundos": 2.2,
       "plausivel": true,
       "pct": false
     },
     {
       "medida": "Valor médio da parcela",
-      "valor": 515.068366,
-      "segundos": 3.2,
+      "valor": 350.184478,
+      "segundos": 2.2,
       "plausivel": true,
       "pct": false
     }
